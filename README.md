@@ -3,6 +3,14 @@
 SwiftParcel is a React/Vite frontend with an Express/Mongoose API. The frontend is
 in `frontend/`; the API is in `backend/`.
 
+## Run locally (Windows PowerShell)
+
+In the `backend/` directory, install dependencies, copy `.env.example` to `.env`,
+set a private `JWT_SECRET` and your `MONGO_URI`, then run `npm run seed` and
+`npm start`. In a second terminal, run `npm install` and `npm run dev` from
+`frontend/`; the frontend defaults to `http://localhost:5000/api/v1`, or set
+`$env:VITE_API_URL` before starting Vite to use another API URL.
+
 ## Task 2: lazy-loading and build evidence
 
 The measurements below are from `npm run build` in `frontend/`. The first
@@ -99,3 +107,44 @@ keys return 409 and invalid ObjectIds return 400. Example validation response:
 
 Run the backend checks from `backend/` with `npm test`. Start the API with
 `npm start` after setting `MONGO_URI` and `JWT_SECRET` in `.env`.
+
+## Task 5: caching, background notification, and scaling
+
+`GET /api/v1/hubs` caches its response for 60 seconds and returns
+`X-Cache: MISS` when MongoDB is queried or `X-Cache: HIT` when served from
+memory. An agent's hub toggle invalidates the shared in-process key
+`hubs:all`.
+
+Response-time evidence from three local HTTP requests per cache state (Node
+fetch client, local MongoDB):
+
+| Cache state | Request 1 | Request 2 | Request 3 | Average |
+| --- | ---: | ---: | ---: | ---: |
+| MISS | 9.95 ms | 11.12 ms | 48.96 ms | 23.34 ms |
+| HIT | 4.56 ms | 7.51 ms | 7.31 ms | 6.46 ms |
+
+The HIT average was about 72% lower in this run; the slower third MISS shows
+local timing variability. For the required Postman/Thunder Client evidence,
+repeat the six requests in that client and capture its response-time display;
+toggle an agent-accessible hub between MISS batches to invalidate the cache.
+
+After a parcel is saved, the API emits `parcel-booked` with its tracking ID,
+destination, and customer email. The registered listener simulates a two-second
+SMS operation without delaying the 201 response; the expected console ordering
+is the completed POST request log before `[NOTIFY] done`.
+
+Verified local log order:
+
+```text
+[POST] [/api/v1/parcels] [201] [23ms]
+[NOTIFY] done 2026-12-08T08:40:33.394Z trackingId=SP1796719231379890582
+```
+
+With three backend instances:
+
+- Each `node-cache` is isolated and can hold stale hub data; replace it with
+  shared Redis caching and cross-instance invalidation.
+- An in-process `EventEmitter` is instance-local and loses work when a process
+  exits; replace it with a durable queue or broker and separate workers.
+- Keeping cache and job state outside the API instances lets the HTTP services
+  remain stateless behind the load balancer.

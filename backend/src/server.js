@@ -1,4 +1,5 @@
 require('dotenv').config();
+require('./listeners/notificationListener');
 const app = require('./app');
 const connectDatabase = require('./config/db');
 
