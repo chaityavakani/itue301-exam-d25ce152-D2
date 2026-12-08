@@ -15,6 +15,8 @@ export default function HubManagement({ onSummaryChange }) {
   const [busyHubId, setBusyHubId] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingHubId, setEditingHubId] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -141,16 +143,37 @@ export default function HubManagement({ onSummaryChange }) {
     }
   };
 
+  const operationalCount = hubs.filter(
+    (hub) => hub.isOperational && !hub.isArchived,
+  ).length;
+  const archivedCount = hubs.filter((hub) => hub.isArchived).length;
+  const filteredHubs = hubs.filter((hub) => {
+    const searchText = `${hub.name} ${hub.city} ${hub.pincode}`.toLowerCase();
+    const matchesSearch = searchText.includes(search.trim().toLowerCase());
+    const matchesStatus =
+      statusFilter === 'all' ||
+      (statusFilter === 'operational' && hub.isOperational && !hub.isArchived) ||
+      (statusFilter === 'paused' && !hub.isOperational && !hub.isArchived) ||
+      (statusFilter === 'archived' && hub.isArchived);
+    return matchesSearch && matchesStatus;
+  });
+
   return (
     <section className="card hub-management" aria-labelledby="hub-management-title">
       <div className="hub-management-heading">
-        <div>
+        <div className="hub-heading-copy">
+          <span className="hub-heading-icon" aria-hidden="true">H</span>
+          <div>
+            <span className="hub-eyebrow">NETWORK SETTINGS</span>
           <h2 id="hub-management-title">Hub operations</h2>
-          <p className="muted">Add, edit, pause, resume, or archive hubs.</p>
+            <p className="hub-description">
+              Manage locations, booking availability, and archived hubs.
+            </p>
+          </div>
         </div>
         <button
           type="button"
-          className="btn btn-primary btn-sm"
+          className="btn btn-primary hub-add-button"
           onClick={handleOpenCreate}
         >
           {showForm
@@ -165,38 +188,68 @@ export default function HubManagement({ onSummaryChange }) {
       {notice && <div className="alert alert-success" role="status">{notice}</div>}
       {loading && <div className="loading-banner">Loading hubs…</div>}
 
+      <div className="hub-summary-grid">
+        <article className="hub-summary-card">
+          <span className="hub-summary-icon hub-summary-icon-total" aria-hidden="true">01</span>
+          <div><span>Total hubs</span><strong>{hubs.length}</strong></div>
+        </article>
+        <article className="hub-summary-card">
+          <span className="hub-summary-icon hub-summary-icon-open" aria-hidden="true">02</span>
+          <div><span>Open for booking</span><strong>{operationalCount}</strong></div>
+        </article>
+        <article className="hub-summary-card">
+          <span className="hub-summary-icon hub-summary-icon-archived" aria-hidden="true">03</span>
+          <div><span>Archived</span><strong>{archivedCount}</strong></div>
+        </article>
+      </div>
+
       {showForm && (
         <form className="hub-form" onSubmit={handleFormSubmit}>
-          <h3>{editingHubId ? 'Edit hub details' : 'Add an operational hub'}</h3>
-          <label className="field">
-            <span>Hub name</span>
-            <input
-              value={form.name}
-              onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-              maxLength={100}
-              required
-            />
-          </label>
-          <div className="form-row">
+          <div className="hub-form-heading">
+              <div>
+                <span className="hub-eyebrow">{editingHubId ? 'UPDATE LOCATION' : 'NEW LOCATION'}</span>
+                <h3>{editingHubId ? 'Edit hub details' : 'Add an operational hub'}</h3>
+                <p>
+                  {editingHubId
+                    ? 'Update this hub’s location information.'
+                    : 'New hubs are open for bookings as soon as they are saved.'}
+                </p>
+              </div>
+          </div>
+          <div className="hub-form-fields">
             <label className="field">
-              <span>City</span>
+                <span>Hub name</span>
               <input
-                value={form.city}
-                onChange={(event) => setForm((current) => ({ ...current, city: event.target.value }))}
-                maxLength={80}
+                  value={form.name}
+                  onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                  placeholder="Ahmedabad Central Hub"
+                  maxLength={100}
                 required
               />
             </label>
             <label className="field">
-              <span>6-digit pincode</span>
+                <span>City</span>
               <input
-                value={form.pincode}
-                onChange={(event) => setForm((current) => ({ ...current, pincode: event.target.value }))}
+                  value={form.city}
+                  onChange={(event) => setForm((current) => ({ ...current, city: event.target.value }))}
+                  placeholder="Ahmedabad"
+                  maxLength={80}
+                  required
+                />
+              </label>
+              <label className="field">
+                <span>PIN code</span>
+                <input
+                  value={form.pincode}
+                  onChange={(event) => setForm((current) => ({ ...current, pincode: event.target.value }))}
                 inputMode="numeric"
                 pattern="[0-9]{6}"
                 maxLength={6}
+                  placeholder="380001"
+                  aria-describedby="hub-pincode-help"
                 required
               />
+                <small id="hub-pincode-help">Enter exactly 6 digits.</small>
             </label>
           </div>
           <div className="hub-form-actions">
@@ -217,14 +270,52 @@ export default function HubManagement({ onSummaryChange }) {
       )}
 
       {!loading && hubs.length > 0 && (
-        <div className="hub-list">
-          {hubs.map((hub) => (
+        <>
+          <div className="hub-toolbar">
+            <label className="hub-search">
+              <span className="sr-only">Search hubs</span>
+              <span className="hub-search-icon" aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search by hub, city, or PIN code"
+              />
+            </label>
+            <label className="hub-filter">
+              <span className="sr-only">Filter hubs</span>
+              <select
+                className="filter-select"
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+              >
+                <option value="all">All hubs</option>
+                <option value="operational">Operational</option>
+                <option value="paused">Not operational</option>
+                <option value="archived">Archived</option>
+              </select>
+            </label>
+            <span className="hub-result-count">
+              {filteredHubs.length} of {hubs.length} hubs
+            </span>
+          </div>
+
+          {filteredHubs.length === 0 ? (
+            <div className="hub-empty-state">
+              <span className="hub-empty-icon" aria-hidden="true">⌕</span>
+              <strong>No hubs match your search</strong>
+              <span>Try another name, city, PIN code, or status filter.</span>
+            </div>
+          ) : (
+            <div className="hub-list">
+              {filteredHubs.map((hub) => (
             <article className="hub-card" key={hub._id}>
-              <div className="hub-card-details">
-                <strong>{hub.name}</strong>
-                <span>{hub.city} · {hub.pincode}</span>
+              <div className="hub-card-top">
+                <span className="hub-location-icon" aria-hidden="true">
+                  {hub.city.slice(0, 1).toUpperCase()}
+                </span>
                 <span
-                  className={`admin-operational ${
+                  className={`hub-status ${
                     hub.isArchived
                       ? 'is-archived'
                       : hub.isOperational
@@ -232,40 +323,51 @@ export default function HubManagement({ onSummaryChange }) {
                         : 'is-closed'
                   }`}
                 >
+                  <span className="hub-status-dot" />
                   {hub.isArchived
                     ? 'Archived'
                     : hub.isOperational
                       ? 'Operational'
-                      : 'Not operational'}
+                      : 'Paused'}
                 </span>
+              </div>
+              <div className="hub-card-details">
+                <h3>{hub.name}</h3>
+                <p>{hub.city}</p>
+                <div className="hub-pincode">
+                  <span>PIN CODE</span>
+                  <strong>{hub.pincode}</strong>
+                </div>
               </div>
               <div className="hub-card-actions">
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={Boolean(busyHubId)}
+                  className="hub-action-button"
+                  disabled={Boolean(busyHubId) || saving}
                   onClick={() => handleEdit(hub)}
                 >
-                  Edit
+                  Edit details
                 </button>
                 {!hub.isArchived && (
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
-                    disabled={Boolean(busyHubId)}
+                    className="hub-action-button"
+                    disabled={Boolean(busyHubId) || saving}
                     onClick={() => handleHubAction(hub, 'operational')}
                   >
                     {busyHubId === hub._id
                       ? 'Updating…'
                       : hub.isOperational
-                        ? 'Pause'
-                        : 'Resume'}
+                        ? 'Pause hub'
+                        : 'Resume hub'}
                   </button>
                 )}
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={Boolean(busyHubId)}
+                  className={`hub-action-button ${
+                    hub.isArchived ? 'hub-action-restore' : 'hub-action-archive'
+                  }`}
+                  disabled={Boolean(busyHubId) || saving}
                   onClick={() => handleHubAction(hub, 'archive')}
                 >
                   {busyHubId === hub._id
@@ -276,8 +378,10 @@ export default function HubManagement({ onSummaryChange }) {
                 </button>
               </div>
             </article>
-          ))}
-        </div>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </section>
   );
