@@ -30,3 +30,23 @@ To capture the requested browser evidence after starting the frontend and API:
 
 The screenshots must be captured in the local browser; build logs alone do not
 represent a DevTools Network screenshot.
+
+## Task 3: REST API
+
+The Express API is mounted at `/api/v1` and provides:
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| POST | `/auth/register` | Public |
+| POST | `/auth/login` | Public |
+| GET | `/hubs` | Public |
+| PATCH | `/hubs/:id` | Agent |
+| POST | `/parcels` | Customer |
+| GET | `/parcels/my` | Customer |
+| PATCH | `/parcels/:id/cancel` | Parcel owner |
+| PATCH | `/parcels/:id/status` | Agent |
+
+Richardson Maturity Model: Level 2 — resources have distinct URIs and use
+HTTP methods and status codes to express operations and outcomes.
+It does not reach Level 3 because responses do not include hypermedia links or
+action controls.
