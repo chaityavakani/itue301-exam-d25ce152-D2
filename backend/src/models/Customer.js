@@ -9,9 +9,10 @@ const customerSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Email must be a valid email address.'],
     },
-    password: { type: String, required: true, select: false },
-    phone: { type: String, default: '' },
+    password: { type: String, required: true, minlength: 8, select: false },
+    phone: { type: String, default: '', trim: true },
     role: {
       type: String,
       enum: ['customer', 'agent', 'admin'],
