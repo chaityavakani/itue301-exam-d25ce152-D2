@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../lib/api';
 
 export default function LoginPage() {
   const { login, token, role } = useAuth();
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   if (token) {
     return (
@@ -33,33 +35,31 @@ export default function LoginPage() {
     );
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
 
-    if (!email.trim() || !password.trim()) {
-      setError('Email and password are required.');
-      return;
+    try {
+      const path = mode === 'register' ? 'auth/register' : 'auth/login';
+      const body = { email: email.trim(), password };
+      if (mode === 'register') {
+        body.name = name.trim();
+        body.phone = phone.trim();
+      }
+
+      const response = await apiFetch(path, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+      const { customer, token } = response.data;
+      login({ customer, token, role: customer.role });
+      navigate(customer.role === 'agent' ? '/agent' : '/my-parcels');
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to sign in. Please try again.');
+    } finally {
+      setLoading(false);
     }
-
-    if (mode === 'register' && !name.trim()) {
-      setError('Full name is required for registration.');
-      return;
-    }
-
-    const derivedRole = email.toLowerCase().includes('agent') ? 'agent' : 'customer';
-    login({
-      customer: {
-        name: name.trim() || email.split('@')[0],
-        email: email.trim(),
-        phone: phone.trim(),
-        role: derivedRole,
-      },
-      token: 'demo-session-token',
-      role: derivedRole,
-    });
-
-    navigate(derivedRole === 'agent' ? '/agent' : '/my-parcels');
   };
 
   return (
@@ -145,8 +145,12 @@ export default function LoginPage() {
             />
           </label>
 
-          <button type="submit" className="btn btn-primary">
-            {mode === 'login' ? 'Sign In' : 'Create Account'}
+          <button type="submit" className="btn btn-primary" disabled={loading}>
+            {loading
+              ? 'Please wait…'
+              : mode === 'login'
+                ? 'Sign In'
+                : 'Create Account'}
           </button>
         </form>
       </div>
