@@ -48,11 +48,12 @@ The Express API is mounted at `/api/v1` and provides:
 | POST | `/auth/register` | Public |
 | POST | `/auth/login` | Public |
 | GET | `/hubs` | Public |
-| PATCH | `/hubs/:id` | Agent |
+| PATCH | `/hubs/:id` | Agent or Admin |
 | POST | `/parcels` | Customer |
 | GET | `/parcels/my` | Customer |
 | PATCH | `/parcels/:id/cancel` | Parcel owner |
-| PATCH | `/parcels/:id/status` | Agent |
+| PATCH | `/parcels/:id/status` | Agent or Admin |
+| GET | `/agent/overview` | Agent |
 | GET | `/admin/overview` | Admin |
 | GET | `/admin/parcels` | Admin |
 | GET | `/admin/hubs` | Admin |
@@ -68,6 +69,11 @@ are protected by `authGuard` and `authorize('admin')`. The server checks the
 account's current database role on protected requests so role changes take
 effect for existing tokens too. To access the dashboard locally, register an
 account, change its role to `admin` in Compass, then sign out and back in.
+
+The lazy-loaded `/agent` page loads its parcel queue and hub list from
+`GET /api/v1/agent/overview`. Agents can advance parcels by one status through
+`PATCH /api/v1/parcels/:id/status` and toggle hub operations through
+`PATCH /api/v1/hubs/:id`.
 
 ## Task 4: MongoDB setup and business rules
 

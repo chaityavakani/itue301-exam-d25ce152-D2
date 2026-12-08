@@ -46,3 +46,32 @@ test('admin-only authorization allows the admin role', () => {
 
   assert.equal(nextCalled, true);
 });
+
+test('agent-only authorization accepts agents and rejects customer and admin roles', () => {
+  let agentNextCalled = false;
+  authorize('agent')({ user: { role: 'agent' } }, {}, () => {
+    agentNextCalled = true;
+  });
+  assert.equal(agentNextCalled, true);
+
+  for (const role of ['customer', 'admin']) {
+    let responseStatus;
+    let nextCalled = false;
+    const response = {
+      status(status) {
+        responseStatus = status;
+        return this;
+      },
+      json() {
+        return this;
+      },
+    };
+
+    authorize('agent')({ user: { role } }, response, () => {
+      nextCalled = true;
+    });
+
+    assert.equal(responseStatus, 403);
+    assert.equal(nextCalled, false);
+  }
+});
