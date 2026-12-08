@@ -53,9 +53,21 @@ The Express API is mounted at `/api/v1` and provides:
 | GET | `/parcels/my` | Customer |
 | PATCH | `/parcels/:id/cancel` | Parcel owner |
 | PATCH | `/parcels/:id/status` | Agent |
+| GET | `/admin/overview` | Admin |
+| GET | `/admin/parcels` | Admin |
+| GET | `/admin/hubs` | Admin |
+| GET | `/admin/customers` | Admin |
+| PATCH | `/admin/customers/:id/role` | Admin |
 
 Richardson Maturity Model: Level 2 — resource URIs and HTTP methods/status codes express operations.  
 It is not Level 3 because responses do not include hypermedia links or action controls.
+
+The separate lazy-loaded `/admin` page provides overview counts, parcel status
+management, hub operations, and customer-role management. Admin-only API routes
+are protected by `authGuard` and `authorize('admin')`. The server checks the
+account's current database role on protected requests so role changes take
+effect for existing tokens too. To access the dashboard locally, register an
+account, change its role to `admin` in Compass, then sign out and back in.
 
 ## Task 4: MongoDB setup and business rules
 

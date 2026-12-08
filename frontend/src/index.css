@@ -385,8 +385,158 @@ body {
   font-weight: 500;
 }
 
+.admin-dashboard {
+  max-width: 1120px;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding: 0.35rem;
+  background: #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.admin-tab {
+  border: 0;
+  border-radius: 7px;
+  padding: 0.6rem 1rem;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-tab.active {
+  color: #0f172a;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.admin-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.35rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  color: #64748b;
+}
+
+.admin-stat-card strong {
+  color: #0f172a;
+  font-size: 1.8rem;
+}
+
+.admin-card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+}
+
+.admin-status-list,
+.admin-record-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.admin-status-row,
+.admin-record {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-status-row {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #f1f5f9;
+  text-transform: capitalize;
+}
+
+.admin-record-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-record > div:first-child {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.admin-record > div:first-child span {
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.admin-record-status {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.65rem;
+  background: #f1f5f9;
+  border-radius: 999px;
+  color: #334155;
+  font-size: 0.82rem;
+  text-transform: capitalize;
+}
+
+.admin-operational {
+  flex: 0 0 auto;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.admin-operational.is-open {
+  color: #15803d;
+}
+
+.admin-operational.is-closed {
+  color: #b91c1c;
+}
+
+.admin-role-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.admin-self-note {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
 @media (max-width: 600px) {
   .form-row {
     grid-template-columns: 1fr;
+  }
+
+  .admin-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-record {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-role-field {
+    width: 100%;
+    justify-content: space-between;
   }
 }

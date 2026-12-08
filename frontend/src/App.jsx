@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage';
 import MyParcelsPage from './pages/MyParcelsPage';
 
 const AgentPanel = lazy(() => import('./pages/AgentPanel'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
 export default function App() {
   return (
@@ -44,6 +45,20 @@ export default function App() {
                       }
                     >
                       <AgentPanel />
+                    </Suspense>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute requiredRole="admin">
+                    <Suspense
+                      fallback={
+                        <div className="loading-banner">Loading admin dashboard…</div>
+                      }
+                    >
+                      <AdminPanel />
                     </Suspense>
                   </ProtectedRoute>
                 }

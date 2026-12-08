@@ -76,7 +76,7 @@ router.patch(
 router.patch(
   '/:id/status',
   authGuard,
-  authorize('agent'),
+  authorize('agent', 'admin'),
   async (req, res) => {
     const flow = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
     const nextStatusIndex = flow.indexOf(req.body?.status);

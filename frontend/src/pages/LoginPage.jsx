@@ -26,7 +26,13 @@ export default function LoginPage() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => navigate(role === 'agent' ? '/agent' : '/my-parcels')}
+            onClick={() => navigate(
+              role === 'admin'
+                ? '/admin'
+                : role === 'agent'
+                  ? '/agent'
+                  : '/my-parcels',
+            )}
           >
             Go to Dashboard
           </button>
@@ -54,7 +60,13 @@ export default function LoginPage() {
       });
       const { customer, token } = response.data;
       login({ customer, token, role: customer.role });
-      navigate(customer.role === 'agent' ? '/agent' : '/my-parcels');
+      navigate(
+        customer.role === 'admin'
+          ? '/admin'
+          : customer.role === 'agent'
+            ? '/agent'
+            : '/my-parcels',
+      );
     } catch (requestError) {
       setError(requestError.message || 'Unable to sign in. Please try again.');
     } finally {
