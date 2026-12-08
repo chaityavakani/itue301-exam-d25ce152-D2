@@ -32,6 +32,17 @@ test('Mongoose schemas reject invalid email, pincode, and parcel weight', () => 
   assert.ok(parcelError.errors.weightKg);
 });
 
+test('new hubs default to operational and unarchived', () => {
+  const hub = new Hub({
+    name: 'Test Hub',
+    city: 'Anand',
+    pincode: '388001',
+  });
+
+  assert.equal(hub.isOperational, true);
+  assert.equal(hub.isArchived, false);
+});
+
 test('parcel validation rejects weights outside the allowed range before continuing', () => {
   let continued = false;
   let responseStatus;

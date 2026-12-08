@@ -48,7 +48,11 @@ The Express API is mounted at `/api/v1` and provides:
 | POST | `/auth/register` | Public |
 | POST | `/auth/login` | Public |
 | GET | `/hubs` | Public |
+| GET | `/hubs/manage` | Agent or Admin |
+| POST | `/hubs` | Agent or Admin |
 | PATCH | `/hubs/:id` | Agent or Admin |
+| PUT | `/hubs/:id` | Agent or Admin |
+| PATCH | `/hubs/:id/archive` | Agent or Admin |
 | POST | `/parcels` | Customer |
 | GET | `/parcels/my` | Customer |
 | PATCH | `/parcels/:id/cancel` | Parcel owner |
@@ -73,7 +77,10 @@ account, change its role to `admin` in Compass, then sign out and back in.
 The lazy-loaded `/agent` page loads its parcel queue and hub list from
 `GET /api/v1/agent/overview`. Agents can advance parcels by one status through
 `PATCH /api/v1/parcels/:id/status` and toggle hub operations through
-`PATCH /api/v1/hubs/:id`.
+`PATCH /api/v1/hubs/:id`. Both agent and admin hub panels support creating,
+editing, pausing/resuming, and archiving/restoring hubs. Archiving marks a hub
+non-operational and removes it from parcel-booking choices without deleting it
+or breaking existing parcel references.
 
 ## Task 4: MongoDB setup and business rules
 

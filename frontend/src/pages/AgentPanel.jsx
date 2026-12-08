@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
+import HubManagement from '../components/HubManagement';
 
 const STATUS_FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
@@ -14,7 +15,7 @@ export default function AgentPanel() {
   const { token, logout } = useAuth();
   const navigate = useNavigate();
   const [parcels, setParcels] = useState([]);
-  const [hubs, setHubs] = useState([]);
+  const [hubSummary, setHubSummary] = useState({ total: 0, operational: 0 });
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
   const [busyId, setBusyId] = useState('');
@@ -27,7 +28,6 @@ export default function AgentPanel() {
       .then((response) => {
         if (!active) return;
         setParcels(response.data.parcels);
-        setHubs(response.data.hubs);
       })
       .catch((requestError) => {
         if (!active) return;
@@ -83,35 +83,12 @@ export default function AgentPanel() {
     }
   };
 
-  const handleToggleHub = async (hub) => {
-    setBusyId(hub._id);
-    setError('');
-    setNotice('');
-    try {
-      const response = await apiFetch(`hubs/${hub._id}`, {
-        method: 'PATCH',
-        token,
-      });
-      setHubs((current) =>
-        current.map((item) => item._id === hub._id ? response.data : item),
-      );
-      setNotice(`${hub.name} operational status updated.`);
-    } catch (requestError) {
-      if (requestError.status === 401) {
-        logout();
-        navigate('/');
-        return;
-      }
-      setError(requestError.message || 'Unable to update this hub.');
-    } finally {
-      setBusyId('');
-    }
-  };
-
   const activeParcels = parcels.filter(
     (parcel) => parcel.status !== 'delivered' && parcel.status !== 'cancelled',
   ).length;
-  const operationalHubs = hubs.filter((hub) => hub.isOperational).length;
+  const updateHubSummary = useCallback((summary) => {
+    setHubSummary(summary);
+  }, []);
 
   const handleRefresh = () => {
     setLoading(true);
@@ -156,7 +133,7 @@ export default function AgentPanel() {
             </article>
             <article className="admin-stat-card">
               <span>Operational hubs</span>
-              <strong>{operationalHubs} / {hubs.length}</strong>
+              <strong>{hubSummary.operational} / {hubSummary.total}</strong>
             </article>
           </div>
 
@@ -218,45 +195,7 @@ export default function AgentPanel() {
               )}
             </section>
 
-            <section className="card agent-section">
-              <div className="agent-section-heading">
-                <div>
-                  <h2>Hub operations</h2>
-                  <p className="muted">Pause or resume an origin hub.</p>
-                </div>
-                <span className="admin-record-status">{hubs.length} hubs</span>
-              </div>
-
-              {hubs.length === 0 ? (
-                <div className="placeholder-box">No hubs are configured.</div>
-              ) : (
-                <div className="agent-work-list">
-                  {hubs.map((hub) => (
-                    <article className="agent-hub-row" key={hub._id}>
-                      <div>
-                        <strong>{hub.name}</strong>
-                        <span>{hub.city} · {hub.pincode}</span>
-                        <span className={`admin-operational ${hub.isOperational ? 'is-open' : 'is-closed'}`}>
-                          {hub.isOperational ? 'Operational' : 'Not operational'}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        disabled={busyId === hub._id}
-                        onClick={() => handleToggleHub(hub)}
-                      >
-                        {busyId === hub._id
-                          ? 'Updating…'
-                          : hub.isOperational
-                            ? 'Pause'
-                            : 'Resume'}
-                      </button>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </section>
+            <HubManagement onSummaryChange={updateHubSummary} />
           </div>
         </>
       )}

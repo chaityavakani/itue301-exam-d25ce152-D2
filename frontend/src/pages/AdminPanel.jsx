@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
+import HubManagement from '../components/HubManagement';
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
@@ -16,7 +17,6 @@ function fetchAdminData(token) {
   return Promise.all([
     apiFetch('admin/overview', { token }),
     apiFetch('admin/parcels', { token }),
-    apiFetch('admin/hubs', { token }),
     apiFetch('admin/customers', { token }),
   ]);
 }
@@ -36,7 +36,6 @@ export default function AdminPanel() {
   const [section, setSection] = useState('overview');
   const [overview, setOverview] = useState(null);
   const [parcels, setParcels] = useState([]);
-  const [hubs, setHubs] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [roleDrafts, setRoleDrafts] = useState({});
   const [loading, setLoading] = useState(true);
@@ -51,11 +50,10 @@ export default function AdminPanel() {
       setNotice('');
     }
     try {
-      const [overviewResponse, parcelsResponse, hubsResponse, customersResponse] =
+      const [overviewResponse, parcelsResponse, customersResponse] =
         await fetchAdminData(token);
       setOverview(overviewResponse.data);
       setParcels(parcelsResponse.data);
-      setHubs(hubsResponse.data);
       setCustomers(customersResponse.data);
       setRoleDrafts(
         Object.fromEntries(
@@ -81,11 +79,10 @@ export default function AdminPanel() {
   useEffect(() => {
     let active = true;
     fetchAdminData(token)
-      .then(([overviewResponse, parcelsResponse, hubsResponse, customersResponse]) => {
+      .then(([overviewResponse, parcelsResponse, customersResponse]) => {
         if (!active) return;
         setOverview(overviewResponse.data);
         setParcels(parcelsResponse.data);
-        setHubs(hubsResponse.data);
         setCustomers(customersResponse.data);
         setRoleDrafts(
           Object.fromEntries(
@@ -114,6 +111,14 @@ export default function AdminPanel() {
       active = false;
     };
   }, [token, logout, navigate]);
+
+  const updateHubSummary = useCallback(({ total }) => {
+    setOverview((current) =>
+      current
+        ? { ...current, totals: { ...current.totals, hubs: total } }
+        : current,
+    );
+  }, []);
 
   const runAction = async (id, action, successMessage) => {
     setBusyId(id);
@@ -149,13 +154,6 @@ export default function AdminPanel() {
       `Parcel ${parcel.trackingId} advanced to ${status}.`,
     );
   };
-
-  const handleToggleHub = (hub) =>
-    runAction(
-      hub._id,
-      () => apiFetch(`hubs/${hub._id}`, { method: 'PATCH', token }),
-      `${hub.name} operational status updated.`,
-    );
 
   const handleSaveRole = (item) => {
     const role = roleDrafts[item._id];
@@ -317,37 +315,7 @@ export default function AdminPanel() {
 
       {!loading && !error && section === 'hubs' && (
         <div className="admin-section">
-          {hubs.length === 0 ? (
-            <div className="placeholder-box">No hubs are configured.</div>
-          ) : (
-            <div className="admin-record-list">
-              {hubs.map((hub) => (
-                <article className="card admin-record-card" key={hub._id}>
-                  <div className="admin-record">
-                    <div>
-                      <strong>{hub.name}</strong>
-                      <span>{hub.city} · {hub.pincode}</span>
-                    </div>
-                    <span className={`admin-operational ${hub.isOperational ? 'is-open' : 'is-closed'}`}>
-                      {hub.isOperational ? 'Operational' : 'Not operational'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    disabled={busyId === hub._id}
-                    onClick={() => handleToggleHub(hub)}
-                  >
-                    {busyId === hub._id
-                      ? 'Updating…'
-                      : hub.isOperational
-                        ? 'Pause operations'
-                        : 'Resume operations'}
-                  </button>
-                </article>
-              ))}
-            </div>
-          )}
+          <HubManagement onSummaryChange={updateHubSummary} />
         </div>
       )}
 

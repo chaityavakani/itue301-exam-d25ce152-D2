@@ -10,6 +10,7 @@ const hubSchema = new mongoose.Schema(
       match: [/^\d{6}$/, 'Pincode must contain exactly 6 digits.'],
     },
     isOperational: { type: Boolean, default: true },
+    isArchived: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
